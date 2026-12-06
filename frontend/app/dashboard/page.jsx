@@ -28,19 +28,20 @@ export default function MerchantDashboard() {
   const [notice, setNotice] = useState("");
   const [summary, setSummary] = useState(null);
   const [loadingSummary, setLoadingSummary] = useState(false);
+  const [lastUpdated, setLastUpdated] = useState(null);
 
   useEffect(() => {
     try {
-      const user = window.localStorage.getItem("cg-user");
-      const token = window.localStorage.getItem("cg-token");
+      const user = window.localStorage.getItem("cg-merchant-user");
+      const token = window.localStorage.getItem("cg-merchant-token");
       setSession({
         loading: false,
         user: user && token ? JSON.parse(user) : null,
         token: user && token ? token : "",
       });
     } catch {
-      window.localStorage.removeItem("cg-user");
-      window.localStorage.removeItem("cg-token");
+      window.localStorage.removeItem("cg-merchant-user");
+      window.localStorage.removeItem("cg-merchant-token");
       setSession({ loading: false, user: null, token: "" });
     }
   }, []);
@@ -72,6 +73,7 @@ export default function MerchantDashboard() {
     setLoadingSummary(true);
     try {
       setSummary(await apiRequest("/orders/merchant/summary", { token: session.token }));
+      setLastUpdated(new Date());
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -85,6 +87,27 @@ export default function MerchantDashboard() {
       loadSummary();
     }
   }, [isMerchant, loadProducts, loadSummary, session.loading]);
+
+  // Auto-refresh summary every 30 seconds so new purchases appear without
+  // the merchant having to manually click Refresh.
+  useEffect(() => {
+    if (!isMerchant) return;
+    const interval = setInterval(() => {
+      loadSummary();
+    }, 30000);
+    return () => clearInterval(interval);
+  }, [isMerchant, loadSummary]);
+
+  // Also refresh immediately when the merchant switches back to this tab.
+  useEffect(() => {
+    if (!isMerchant) return;
+    const handleFocus = () => {
+      loadSummary();
+      loadProducts();
+    };
+    window.addEventListener("focus", handleFocus);
+    return () => window.removeEventListener("focus", handleFocus);
+  }, [isMerchant, loadSummary, loadProducts]);
 
   const signIn = async (event) => {
     event.preventDefault();
@@ -110,8 +133,8 @@ export default function MerchantDashboard() {
       });
       if (!result.authToken) throw new Error("The API did not return an authentication token.");
       const { authToken, ...user } = result;
-      window.localStorage.setItem("cg-user", JSON.stringify(user));
-      window.localStorage.setItem("cg-token", authToken);
+      window.localStorage.setItem("cg-merchant-user", JSON.stringify(user));
+      window.localStorage.setItem("cg-merchant-token", authToken);
       setSession({ loading: false, user, token: authToken });
       setPassword("");
     } catch (requestError) {
@@ -167,8 +190,8 @@ export default function MerchantDashboard() {
   };
 
   const signOut = async () => {
-    window.localStorage.removeItem("cg-user");
-    window.localStorage.removeItem("cg-token");
+    window.localStorage.removeItem("cg-merchant-user");
+    window.localStorage.removeItem("cg-merchant-token");
     setSession({ loading: false, user: null, token: "" });
     setProducts([]);
     setSummary(null);
@@ -177,21 +200,21 @@ export default function MerchantDashboard() {
   return (
     <main className="min-h-screen bg-c-paper text-c-ink">
       <header className="border-b border-c-line bg-c-card">
-        <div className="mx-auto flex h-[76px] w-[min(100%-40px,1240px)] items-center justify-between">
-          <a href="/" className="text-[20px] font-black tracking-[-0.08em]">common<span className="text-c-brand">ground</span><span className="text-[#a4b64d]">.</span></a>
-          <div className="flex items-center gap-5">
+        <div className="mx-auto flex h-[60px] w-[min(100%-24px,1240px)] items-center justify-between sm:h-[76px] sm:w-[min(100%-40px,1240px)]">
+          <a href="/" className="text-[18px] font-black tracking-[-0.08em] sm:text-[20px]">common<span className="text-c-brand">ground</span><span className="text-[#a4b64d]">.</span></a>
+          <div className="flex items-center gap-3 sm:gap-5">
             <ThemeToggle className="text-c-muted hover:text-c-ink [&>svg]:h-[17px] [&>svg]:w-[17px]" />
-            {session.user && <span className="hidden text-[11px] text-c-muted sm:block">{session.user.name}</span>}
-            {session.user && <button onClick={signOut} className="flex items-center gap-2 text-[11px] text-c-muted hover:text-c-ink"><LogOut size={15} /> Sign out</button>}
-            <a href="/" className="flex items-center gap-2 text-[11px] font-semibold"><ArrowLeft size={15} /> Back to shop</a>
+            {session.user && <span className="hidden text-[11px] text-c-muted md:block">{session.user.name}</span>}
+            {session.user && <button onClick={signOut} className="flex items-center gap-1.5 text-[11px] text-c-muted hover:text-c-ink sm:gap-2"><LogOut size={15} /> <span className="hidden sm:inline">Sign out</span></button>}
+            <a href="/" className="flex items-center gap-1.5 text-[11px] font-semibold sm:gap-2"><ArrowLeft size={15} /> <span className="hidden sm:inline">Back to shop</span></a>
           </div>
         </div>
       </header>
 
-      <div className="mx-auto w-[min(100%-40px,1240px)] py-10 sm:py-14">
-        <div className="flex flex-wrap items-end justify-between gap-5">
-          <div><div className="text-[10px] font-bold uppercase tracking-[0.17em] text-c-brand">Seller space</div><h1 className="mt-2 text-[38px] font-medium tracking-[-0.065em] sm:text-[48px]">Your products<span className="text-c-brand">.</span></h1><p className="mt-2 text-[13px] text-c-muted">Add new finds to your store and keep your listings up to date.</p></div>
-          {isMerchant && <button onClick={() => { loadProducts(); loadSummary(); }} disabled={loadingProducts || loadingSummary} className="flex h-10 items-center gap-2 border border-c-line2 bg-c-card px-4 text-[11px] font-semibold hover:border-c-brand"><RefreshCw size={14} className={loadingProducts || loadingSummary ? "animate-spin" : ""} /> Refresh</button>}
+      <div className="mx-auto w-[min(100%-24px,1240px)] py-8 sm:w-[min(100%-40px,1240px)] sm:py-14">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div><div className="text-[10px] font-bold uppercase tracking-[0.17em] text-c-brand">Seller space</div><h1 className="mt-2 text-[28px] font-medium tracking-[-0.065em] sm:text-[38px] md:text-[48px]">Your products<span className="text-c-brand">.</span></h1><p className="mt-2 text-[12px] text-c-muted sm:text-[13px]">Add new finds to your store and keep your listings up to date.</p></div>
+          {isMerchant && <button onClick={() => { loadProducts(); loadSummary(); }} disabled={loadingProducts || loadingSummary} className="flex h-9 items-center gap-2 border border-c-line2 bg-c-card px-3 text-[11px] font-semibold hover:border-c-brand sm:h-10 sm:px-4"><RefreshCw size={14} className={loadingProducts || loadingSummary ? "animate-spin" : ""} /> Refresh{lastUpdated && <span className="hidden text-c-muted font-normal sm:inline">· updated {lastUpdated.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</span>}</button>}
         </div>
 
         {session.loading ? (

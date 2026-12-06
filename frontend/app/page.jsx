@@ -49,9 +49,9 @@ const SAMPLE_PRODUCTS = [
 const PAGE_SIZE = 12;
 
 const primaryButton =
-  "inline-flex items-center justify-center gap-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container disabled:opacity-60";
+  "inline-flex items-center justify-center gap-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container disabled:opacity-60 active:opacity-80";
 const roundIconButton =
-  "inline-flex h-10 w-10 items-center justify-center rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface transition-colors duration-state-change hover:bg-light-surface-container";
+  "inline-flex h-10 w-10 items-center justify-center rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface transition-colors duration-state-change hover:bg-light-surface-container active:bg-light-surface-container";
 
 function ProductCard({ product, onAdd, onOpen }) {
   return (
@@ -59,17 +59,18 @@ function ProductCard({ product, onAdd, onOpen }) {
       <button type="button" onClick={() => onOpen(product)} className="text-left focus:outline-none">
         <div className="relative aspect-[4/3] overflow-hidden bg-light-surface-container-low">
           <img src={imageFor(product)} alt={product.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-image-hover ease-image-hover group-hover:scale-[1.03]" />
-          {product.category && <span className="absolute left-3 top-3 rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-2.5 py-1 font-label text-label-sm text-light-on-surface">{product.category}</span>}
+          {product.category && <span className="absolute left-2 top-2 rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-2 py-0.5 font-label text-[10px] text-light-on-surface sm:left-3 sm:top-3 sm:px-2.5 sm:py-1 sm:text-label-sm">{product.category}</span>}
         </div>
-        <div className="flex flex-col gap-1 p-gutter-md pb-2">
-          <span className="font-label text-label-sm uppercase text-light-on-surface-variant">{product.brand || "Common Ground"}</span>
-          <h3 className="font-title text-title-md text-light-on-surface transition-colors group-hover:text-light-primary">{product.name}</h3>
+        <div className="flex flex-col gap-0.5 p-2 pb-1 sm:gap-1 sm:p-gutter-md sm:pb-2">
+          <span className="font-label text-[10px] uppercase text-light-on-surface-variant sm:text-label-sm">{product.brand || "Common Ground"}</span>
+          <h3 className="font-title text-[13px] leading-tight text-light-on-surface transition-colors group-hover:text-light-primary sm:text-title-md">{product.name}</h3>
         </div>
       </button>
-      <footer className="mt-auto flex items-center justify-between gap-gutter-sm border-t border-light-surface-container px-gutter-md pb-gutter-md pt-gutter-sm">
-        <span className="font-mono text-mono-md tabular-nums text-light-on-surface">{formatPrice(product.price)}</span>
-        <button type="button" onClick={() => onAdd(product)} aria-label={`Add ${product.name} to bag`} className="inline-flex items-center gap-1 rounded bg-light-primary px-3 py-1.5 font-label text-label-md text-light-on-primary transition-colors duration-state-change hover:bg-light-primary-container">
-          <Plus size={16} aria-hidden="true" />
+      <footer className="mt-auto flex items-center justify-between gap-1 border-t border-light-surface-container px-2 pb-2 pt-1.5 sm:gap-gutter-sm sm:px-gutter-md sm:pb-gutter-md sm:pt-gutter-sm">
+        <span className="font-mono text-[12px] tabular-nums text-light-on-surface sm:text-mono-md">{formatPrice(product.price)}</span>
+        <button type="button" onClick={() => onAdd(product)} aria-label={`Add ${product.name} to bag`} className="inline-flex items-center gap-1 rounded bg-light-primary px-2 py-1 font-label text-[11px] text-light-on-primary transition-colors duration-state-change hover:bg-light-primary-container active:opacity-80 sm:px-3 sm:py-1.5 sm:text-label-md">
+          <Plus size={14} aria-hidden="true" className="sm:hidden" />
+          <Plus size={16} aria-hidden="true" className="hidden sm:block" />
           <span>Add</span>
         </button>
       </footer>
@@ -569,7 +570,7 @@ export default function Home() {
               </button>
             </div>
 
-            <div className="grid grid-cols-1 gap-gutter-lg sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-gutter-lg sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4">
               {CATEGORY_GROUPS.map((group) => (
                 <button key={group.name} type="button" onClick={() => jumpToCategory(group.name)} className="group relative aspect-[4/3] overflow-hidden rounded-md border border-light-outline-variant bg-light-surface-container-high text-left">
                   <img src={group.images[0]} alt={group.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-image-hover ease-image-hover group-hover:scale-[1.03]" />
@@ -600,11 +601,11 @@ export default function Home() {
             </div>
           </div>
 
-          <div role="group" aria-label="Filter by category" className="mb-gutter-xl flex flex-wrap items-center gap-gutter-sm">
+          <div role="group" aria-label="Filter by category" className="no-scrollbar mb-gutter-xl -mx-gutter-lg flex items-center gap-gutter-sm overflow-x-auto px-gutter-lg pb-2 lg:-mx-page-margin lg:flex-wrap lg:overflow-visible lg:px-0 lg:pb-0">
             {[{ name: "all", label: "Everything" }, ...categories.map((name) => ({ name, label: name }))].map((chip) => {
               const active = activeCategory === chip.name;
               return (
-                <button key={chip.name} type="button" aria-pressed={active} onClick={() => setActiveCategory(chip.name)} className={`inline-flex items-center rounded-full px-4 py-2 font-label text-label-md transition-colors duration-state-change ${active ? "bg-light-primary text-light-on-primary" : "border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:border-light-outline"}`}>
+                <button key={chip.name} type="button" aria-pressed={active} onClick={() => setActiveCategory(chip.name)} className={`inline-flex shrink-0 items-center rounded-full px-4 py-2 font-label text-label-md transition-colors duration-state-change ${active ? "bg-light-primary text-light-on-primary" : "border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:border-light-outline"}`}>
                   {chip.label}
                 </button>
               );
@@ -613,7 +614,7 @@ export default function Home() {
 
           {filteredProducts.length > 0 ? (
             <>
-            <div className="grid grid-cols-1 items-stretch gap-gutter-lg sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-2 items-stretch gap-3 sm:gap-gutter-lg md:grid-cols-3 lg:grid-cols-4">
               {visibleProducts.map((product) => (
                 <ProductCard key={product._id} product={product} onAdd={addToCart} onOpen={setSelectedProduct} />
               ))}
@@ -663,30 +664,32 @@ export default function Home() {
       </main>
 
       <footer className="bg-light-on-surface py-section text-light-surface">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-gutter-xl px-gutter-lg md:grid-cols-12 lg:px-page-margin">
-          <div className="flex flex-col gap-gutter-sm md:col-span-5">
-            <span className="font-headline text-headline-md">common<span className="italic text-accent">ground.</span></span>
-            <p className="max-w-sm font-body text-body-md text-light-surface/80">Good things for the everyday. Curated tech, self-care, and home comforts from makers we trust.</p>
-          </div>
-          <div className="flex flex-col items-start gap-2 md:col-span-3">
-            <p className="mb-1 font-label text-label-sm uppercase tracking-wider text-light-surface/80">Here to help</p>
-            <button type="button" onClick={showOrders} className="font-body text-body-md text-light-surface hover:text-accent">Your orders</button>
-            <button type="button" onClick={openAccount} className="font-body text-body-md text-light-surface hover:text-accent">Your account</button>
-          </div>
-          <div className="flex flex-col gap-2 md:col-span-4">
-            <p className="mb-1 font-label text-label-sm uppercase tracking-wider text-light-surface/80">For our makers</p>
-            <a href="/dashboard" className="inline-flex items-center gap-1.5 font-body text-body-md text-light-surface hover:text-accent">
-              <span>Merchant dashboard</span>
-              <ArrowUpRight size={16} aria-hidden="true" />
-            </a>
-            <p className="mt-auto pt-4 font-body text-body-md text-light-surface/80">© {new Date().getFullYear()} Common Ground. Made for everyday living.</p>
+        <div className="mx-auto max-w-7xl px-gutter-lg lg:px-page-margin">
+          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-12">
+            <div className="flex flex-col gap-gutter-sm sm:col-span-2 md:col-span-5">
+              <span className="font-headline text-headline-md">common<span className="italic text-accent">ground.</span></span>
+              <p className="max-w-sm font-body text-body-md text-light-surface/80">Good things for the everyday. Curated tech, self-care, and home comforts from makers we trust.</p>
+            </div>
+            <div className="flex flex-col items-start gap-2 md:col-span-3">
+              <p className="mb-1 font-label text-label-sm uppercase tracking-wider text-light-surface/80">Here to help</p>
+              <button type="button" onClick={showOrders} className="font-body text-body-md text-light-surface hover:text-accent active:opacity-70">Your orders</button>
+              <button type="button" onClick={openAccount} className="font-body text-body-md text-light-surface hover:text-accent active:opacity-70">Your account</button>
+            </div>
+            <div className="flex flex-col gap-2 md:col-span-4">
+              <p className="mb-1 font-label text-label-sm uppercase tracking-wider text-light-surface/80">For our makers</p>
+              <a href="/dashboard" className="inline-flex items-center gap-1.5 font-body text-body-md text-light-surface hover:text-accent">
+                <span>Merchant dashboard</span>
+                <ArrowUpRight size={16} aria-hidden="true" />
+              </a>
+              <p className="mt-auto pt-4 font-body text-body-md text-light-surface/80">© {new Date().getFullYear()} Common Ground. Made for everyday living.</p>
+            </div>
           </div>
         </div>
       </footer>
 
       {selectedProduct && (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-light-on-surface/50 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedProduct(null); }}>
-          <div role="dialog" aria-modal="true" aria-label={selectedProduct.name} className="grid max-h-[90vh] w-[92vw] max-w-3xl grid-cols-1 overflow-auto rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface shadow-2xl md:grid-cols-2">
+          <div role="dialog" aria-modal="true" aria-label={selectedProduct.name} className="grid max-h-[92vh] w-[96vw] max-w-3xl grid-cols-1 overflow-auto rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface shadow-2xl md:grid-cols-2">
             <div className="aspect-[4/3] bg-light-surface-container-low md:aspect-auto">
               <img src={imageFor(selectedProduct)} alt={selectedProduct.name} className="h-full w-full object-cover" />
             </div>
@@ -714,7 +717,7 @@ export default function Home() {
 
       {panel && (
         <div className="fixed inset-0 z-40 bg-light-on-surface/50" onMouseDown={(event) => { if (event.target === event.currentTarget) closePanel(); }}>
-          <aside role="dialog" aria-modal="true" aria-label={panelTitle} className="absolute right-0 top-0 flex h-full w-full max-w-md flex-col border-l border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface">
+          <aside role="dialog" aria-modal="true" aria-label={panelTitle} className="absolute right-0 top-0 flex h-full w-full flex-col border-l border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface sm:max-w-md">
             <header className="flex shrink-0 items-center justify-between border-b border-light-outline-variant p-gutter-lg">
               <h2 className="font-headline text-headline-md">{panelTitle}{panel === "cart" && cartCount > 0 ? ` (${cartCount})` : ""}</h2>
               <button type="button" aria-label="Close panel" onClick={closePanel} className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-light-outline-variant hover:bg-light-surface-container">
